@@ -1,0 +1,39 @@
+# Used only for local development
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.1.4-management-alpine
+    volumes:
+      - ./.state/rabbitmq:/var/lib/rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  mongo:
+    image: mongo:8.0.15
+    ports:
+      - "27017:27017"
+    networks:
+      - internal
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+      MONGO_INITDB_DATABASE: project_database
+    volumes:
+      - ./.state/mongo:/data/db
+
+  redis:
+    image: redis:8.2.2-alpine3.22
+    command: redis-server --requirepass password
+    volumes:
+      - ./.state/redis:/data
+    networks:
+      - internal
+    ports:
+      - "6379:6379"
+
+networks:
+  internal:
